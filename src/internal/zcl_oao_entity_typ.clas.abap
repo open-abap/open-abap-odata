@@ -89,9 +89,10 @@ CLASS zcl_oao_entity_typ IMPLEMENTATION.
     DATA ls_comp     LIKE LINE OF lt_comp.
 
     mv_structure_name = iv_structure_name.
-    cl_abap_typedescr=>describe_by_name( EXPORTING p_name = iv_structure_name
-                                         RECEIVING type   = lo_descr
-                                         EXCEPTIONS type_not_found = 1 OTHERS = 2 ).
+    cl_abap_typedescr=>describe_by_name( EXPORTING p_name          = iv_structure_name
+                                         RECEIVING p_descr_ref     = lo_descr
+                                         EXCEPTIONS type_not_found = 1 
+                                         OTHERS                    = 2 ).
     IF sy-subrc <> 0 OR lo_descr IS NOT BOUND OR lo_descr->kind <> cl_abap_typedescr=>kind_struct.
       RETURN.
     ENDIF.
