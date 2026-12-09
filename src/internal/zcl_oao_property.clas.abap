@@ -20,6 +20,9 @@ CLASS zcl_oao_property DEFINITION PUBLIC.
     DATA mv_text_symbol    TYPE textpoolky.
     DATA mv_text_container TYPE string.
     DATA mv_label          TYPE string.
+* DDIC data element the property is bound to, by bind_data_element
+    DATA mv_data_element     TYPE string.
+    DATA mv_bind_conversions TYPE abap_bool.
 * sap:display-format, "Date" for a DATS-bound Edm.DateTime (set by bind_structure)
     DATA mv_display_format TYPE string.
     DATA mv_semantic       TYPE string.
@@ -119,6 +122,11 @@ CLASS zcl_oao_property IMPLEMENTATION.
   METHOD /iwbep/if_mgw_odata_item~set_label_from_text_element.
     mv_text_symbol    = iv_text_element_symbol.
     mv_text_container = iv_text_element_container.
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_odata_property~bind_data_element.
+    mv_data_element     = iv_element_name.
+    mv_bind_conversions = iv_bind_conversions.
   ENDMETHOD.
 
   METHOD /iwbep/if_mgw_odata_property~set_maxlength.

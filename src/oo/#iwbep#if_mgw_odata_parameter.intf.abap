@@ -10,6 +10,8 @@ INTERFACE /iwbep/if_mgw_odata_parameter PUBLIC.
   ALIASES set_maxlength FOR /iwbep/if_mgw_odata_property~set_maxlength.
   ALIASES set_nullable FOR /iwbep/if_mgw_odata_property~set_nullable.
   ALIASES set_precison FOR /iwbep/if_mgw_odata_property~set_precison.
+  ALIASES bind_data_element FOR /iwbep/if_mgw_odata_property~bind_data_element.
+  ALIASES set_label_from_text_element FOR /iwbep/if_mgw_odata_item~set_label_from_text_element.
 
   METHODS set_mode
     IMPORTING

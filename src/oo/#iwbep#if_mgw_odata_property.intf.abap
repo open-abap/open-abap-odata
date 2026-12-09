@@ -6,6 +6,14 @@ INTERFACE /iwbep/if_mgw_odata_property PUBLIC.
   ALIASES set_label_from_text_element
     FOR /iwbep/if_mgw_odata_item~set_label_from_text_element.
 
+* binds a DDIC data element to the property
+  METHODS bind_data_element
+    IMPORTING
+      iv_element_name     TYPE string
+      iv_bind_conversions TYPE abap_bool DEFAULT abap_false
+    RAISING
+      /iwbep/cx_mgw_med_exception.
+
   METHODS set_type_edm_string.
   METHODS set_type_edm_byte.
 

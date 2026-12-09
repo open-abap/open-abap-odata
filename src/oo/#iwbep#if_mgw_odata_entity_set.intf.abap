@@ -1,5 +1,9 @@
 INTERFACE /iwbep/if_mgw_odata_entity_set PUBLIC.
 
+  INTERFACES /iwbep/if_mgw_odata_item.
+
+  ALIASES set_label_from_text_element FOR /iwbep/if_mgw_odata_item~set_label_from_text_element.
+
   METHODS set_creatable
     IMPORTING
       iv_creatable TYPE abap_bool.
