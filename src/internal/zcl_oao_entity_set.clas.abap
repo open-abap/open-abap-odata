@@ -13,6 +13,8 @@ CLASS zcl_oao_entity_set DEFINITION PUBLIC.
     DATA mv_fsearch         TYPE abap_bool.
     DATA mv_subscribable    TYPE abap_bool.
     DATA mv_filter_required TYPE abap_bool.
+    DATA mv_text_symbol     TYPE textpoolky.
+    DATA mv_text_container  TYPE string.
 ENDCLASS.
 
 CLASS zcl_oao_entity_set IMPLEMENTATION.
@@ -47,6 +49,11 @@ CLASS zcl_oao_entity_set IMPLEMENTATION.
 
   METHOD /iwbep/if_mgw_odata_entity_set~set_filter_required.
     mv_filter_required = iv_req_filter.
+  ENDMETHOD.
+
+  METHOD /iwbep/if_mgw_odata_item~set_label_from_text_element.
+    mv_text_symbol    = iv_text_element_symbol.
+    mv_text_container = iv_text_element_container.
   ENDMETHOD.
 
   METHOD /iwbep/if_mgw_odata_annotatabl~create_annotation.

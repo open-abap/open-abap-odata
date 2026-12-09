@@ -47,6 +47,8 @@ CLASS ltcl_test DEFINITION FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS mapped_dpc_types FOR TESTING RAISING cx_static_check.
     METHODS shlp_ddic_where FOR TESTING RAISING cx_static_check.
     METHODS shlp_ddic_select FOR TESTING RAISING cx_static_check.
+    METHODS text_elements_and_data_element FOR TESTING RAISING cx_static_check.
+    METHODS busi_exception_attributes FOR TESTING RAISING cx_static_check.
 ENDCLASS.
 
 CLASS ltcl_test IMPLEMENTATION.
@@ -991,6 +993,98 @@ CLASS ltcl_test IMPLEMENTATION.
     cl_abap_unit_assert=>assert_true( boolc( lv_xml CS '<PropertyPath>Status</PropertyPath>' ) ).
     cl_abap_unit_assert=>assert_true( boolc( lv_xml CS '<Annotation Term="com.sap.vocabularies.UI.v1.LineItem" Qualifier="Short">' ) ).
     cl_abap_unit_assert=>assert_true( boolc( lv_xml CS '<PropertyValue Property="Value" Path="TravelId"/>' ) ).
+  ENDMETHOD.
+
+  METHOD text_elements_and_data_element.
+* calls of generated MPC code: labels from text elements on parameters and
+* entity sets, and a property bound to a DDIC data element
+    DATA lo_model      TYPE REF TO zcl_oao_model.
+    DATA lo_intf       TYPE REF TO /iwbep/if_mgw_odata_model.
+    DATA lo_action     TYPE REF TO /iwbep/if_mgw_odata_action.
+    DATA lo_parameter  TYPE REF TO /iwbep/if_mgw_odata_parameter.
+    DATA lo_entity     TYPE REF TO /iwbep/if_mgw_odata_entity_typ.
+    DATA lo_entity_set TYPE REF TO /iwbep/if_mgw_odata_entity_set.
+    DATA lo_property   TYPE REF TO /iwbep/if_mgw_odata_property.
+    DATA lo_oao_par    TYPE REF TO zcl_oao_parameter.
+    DATA lo_oao_set    TYPE REF TO zcl_oao_entity_set.
+    DATA lo_oao_prop   TYPE REF TO zcl_oao_property.
+
+    CREATE OBJECT lo_model.
+    lo_intf = lo_model.
+    lo_action = lo_intf->create_action( 'Cancel' ).
+    lo_parameter = lo_action->create_input_parameter( iv_parameter_name = 'Id'
+                                                      iv_abap_fieldname = 'ID' ).
+    lo_parameter->set_label_from_text_element( iv_text_element_symbol    = '025'
+                                               iv_text_element_container = 'ZCL_ZSEGW_MPC' ).
+    lo_parameter->bind_data_element( 'CHAR1' ).
+    lo_oao_par ?= lo_parameter.
+    cl_abap_unit_assert=>assert_equals( act = lo_oao_par->mv_text_symbol
+                                        exp = '025' ).
+    cl_abap_unit_assert=>assert_equals( act = lo_oao_par->mv_text_container
+                                        exp = 'ZCL_ZSEGW_MPC' ).
+    cl_abap_unit_assert=>assert_equals( act = lo_oao_par->mv_data_element
+                                        exp = 'CHAR1' ).
+
+    lo_entity = lo_intf->create_entity_type( 'Head' ).
+    lo_entity_set = lo_entity->create_entity_set( 'HeadSet' ).
+    lo_entity_set->set_label_from_text_element( iv_text_element_symbol    = '026'
+                                                iv_text_element_container = 'ZCL_ZSEGW_MPC' ).
+    lo_oao_set ?= lo_entity_set.
+    cl_abap_unit_assert=>assert_equals( act = lo_oao_set->mv_text_symbol
+                                        exp = '026' ).
+    cl_abap_unit_assert=>assert_equals( act = lo_oao_set->mv_text_container
+                                        exp = 'ZCL_ZSEGW_MPC' ).
+
+    lo_property = lo_entity->create_property( iv_property_name  = 'Flag'
+                                              iv_abap_fieldname = 'FLAG' ).
+    lo_property->bind_data_element( iv_element_name     = 'CHAR1'
+                                    iv_bind_conversions = abap_true ).
+    lo_oao_prop ?= lo_property.
+    cl_abap_unit_assert=>assert_equals( act = lo_oao_prop->mv_data_element
+                                        exp = 'CHAR1' ).
+    cl_abap_unit_assert=>assert_true( lo_oao_prop->mv_bind_conversions ).
+  ENDMETHOD.
+
+  METHOD busi_exception_attributes.
+* the constructor parameters of DPC_EXT code end up in the attributes
+    DATA lx_busi TYPE REF TO /iwbep/cx_mgw_busi_exception.
+
+    TRY.
+        RAISE EXCEPTION TYPE /iwbep/cx_mgw_busi_exception
+          EXPORTING
+            textid           = /iwbep/cx_mgw_busi_exception=>business_error
+            message          = 'failed'
+            http_status_code = '412'.
+      CATCH /iwbep/cx_mgw_busi_exception INTO lx_busi.
+        cl_abap_unit_assert=>assert_equals( act = lx_busi->http_status_code
+                                            exp = /iwbep/cx_mgw_busi_exception=>gcs_http_status_codes-precondition_failed ).
+        cl_abap_unit_assert=>assert_equals( act = lx_busi->message
+                                            exp = 'failed' ).
+    ENDTRY.
+
+    CREATE OBJECT lx_busi
+      EXPORTING
+        textid           = /iwbep/cx_mgw_busi_exception=>resource_not_found
+        entity_type      = 'Head'
+        http_status_code = /iwbep/cx_mgw_busi_exception=>gcs_http_status_codes-not_found
+        sap_note_id      = '1234567'
+        operation_no     = 2.
+    cl_abap_unit_assert=>assert_equals( act = lx_busi->if_t100_message~t100key-msgno
+                                        exp = '020' ).
+    cl_abap_unit_assert=>assert_equals( act = lx_busi->entity_type
+                                        exp = 'Head' ).
+    cl_abap_unit_assert=>assert_equals( act = lx_busi->http_status_code
+                                        exp = '404' ).
+    cl_abap_unit_assert=>assert_equals( act = lx_busi->sap_note_id
+                                        exp = '0001234567' ).
+    cl_abap_unit_assert=>assert_equals( act = lx_busi->operation_no
+                                        exp = 2 ).
+
+* without textid it is a business error, without status code none is set
+    CREATE OBJECT lx_busi.
+    cl_abap_unit_assert=>assert_equals( act = lx_busi->if_t100_message~t100key-msgno
+                                        exp = '022' ).
+    cl_abap_unit_assert=>assert_initial( lx_busi->http_status_code ).
   ENDMETHOD.
 
 ENDCLASS.
