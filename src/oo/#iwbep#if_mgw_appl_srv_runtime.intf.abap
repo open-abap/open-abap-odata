@@ -15,12 +15,17 @@ INTERFACE /iwbep/if_mgw_appl_srv_runtime PUBLIC.
            entity_set           TYPE string,
            entry_provider       TYPE REF TO /iwbep/if_mgw_entry_provider,
            tech_request_context TYPE REF TO object,
+           request_headers      TYPE tihttpnvp,
+           request_context      TYPE REF TO object,
+           content_id           TYPE string,
+           content_id_ref       TYPE string,
          END OF ty_s_changeset_request.
   TYPES ty_t_changeset_request TYPE STANDARD TABLE OF ty_s_changeset_request WITH DEFAULT KEY.
 
   TYPES: BEGIN OF ty_s_changeset_response,
            operation_no TYPE i,
            entity_data  TYPE REF TO data,
+           headers      TYPE tihttpnvp,
          END OF ty_s_changeset_response.
   TYPES ty_t_changeset_response TYPE STANDARD TABLE OF ty_s_changeset_response WITH DEFAULT KEY.
 

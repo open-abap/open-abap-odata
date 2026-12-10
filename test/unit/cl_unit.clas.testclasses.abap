@@ -49,9 +49,40 @@ CLASS ltcl_test DEFINITION FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
     METHODS shlp_ddic_select FOR TESTING RAISING cx_static_check.
     METHODS text_elements_and_data_element FOR TESTING RAISING cx_static_check.
     METHODS busi_exception_attributes FOR TESTING RAISING cx_static_check.
+    METHODS changeset_headers FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_test IMPLEMENTATION.
+  METHOD changeset_headers.
+    DATA lt_request TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_t_changeset_request.
+    DATA lt_response TYPE /iwbep/if_mgw_appl_srv_runtime=>ty_t_changeset_response.
+    DATA ls_request LIKE LINE OF lt_request.
+    DATA ls_response LIKE LINE OF lt_response.
+    DATA ls_header LIKE LINE OF ls_request-request_headers.
+
+    ls_header-name = 'Content-ID'.
+    ls_header-value = '123'.
+    INSERT ls_header INTO TABLE ls_request-request_headers.
+    ls_request-operation_no = 1.
+    INSERT ls_request INTO TABLE lt_request.
+
+    LOOP AT lt_request INTO ls_request.
+      ls_response-operation_no = ls_request-operation_no.
+      ls_response-headers = ls_request-request_headers.
+      INSERT ls_response INTO TABLE lt_response.
+    ENDLOOP.
+
+    cl_abap_unit_assert=>assert_equals(
+      act = lines( lt_response )
+      exp = 1 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_response-operation_no
+      exp = 1 ).
+    cl_abap_unit_assert=>assert_equals(
+      act = ls_response-headers
+      exp = ls_request-request_headers ).
+  ENDMETHOD.
+
   METHOD setup.
     zcl_oao_registry=>clear( ).
     zcl_oao_registry=>register(
