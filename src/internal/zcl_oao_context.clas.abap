@@ -20,4 +20,8 @@ CLASS zcl_oao_context IMPLEMENTATION.
     ro_logger = mo_logger.
   ENDMETHOD.
 
+  METHOD /iwbep/if_mgw_context~get_message_container.
+    ro_message_container = /iwbep/cl_mgw_msg_container=>get_mgw_msg_container( ).
+  ENDMETHOD.
+
 ENDCLASS.
