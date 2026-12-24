@@ -41,6 +41,10 @@ INTERFACE /iwbep/if_mgw_odata_model PUBLIC.
     EXPORTING
       ev_namespace TYPE string.
 
+  METHODS set_no_conversion
+    IMPORTING
+      iv_no_conversion TYPE abap_bool.
+
   METHODS create_association
     IMPORTING
       iv_association_name   TYPE /iwbep/if_mgw_med_odata_types=>ty_e_med_entity_name

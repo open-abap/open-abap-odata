@@ -44,6 +44,10 @@ CLASS /iwbep/cl_mgw_request IMPLEMENTATION.
     RETURN.
   ENDMETHOD.
 
+  METHOD /iwbep/if_mgw_req_func_import~get_function_import_name.
+    RETURN.
+  ENDMETHOD.
+
   METHOD get_request_details.
     RETURN.
   ENDMETHOD.

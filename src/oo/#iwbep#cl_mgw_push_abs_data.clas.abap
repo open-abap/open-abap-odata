@@ -6,6 +6,7 @@ CLASS /iwbep/cl_mgw_push_abs_data DEFINITION PUBLIC ABSTRACT CREATE PUBLIC.
     INTERFACES /iwbep/if_mgw_appl_srv_runtime.
 
     ALIASES copy_data_to_ref FOR /iwbep/if_mgw_conv_srv_runtime~copy_data_to_ref.
+    ALIASES set_header FOR /iwbep/if_mgw_conv_srv_runtime~set_header.
 
     TYPES BEGIN OF ty_s_media_resource.
     INCLUDE TYPE /iwbep/if_mgw_core_srv_runtime=>ty_s_media_resource.
