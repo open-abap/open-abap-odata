@@ -189,6 +189,11 @@ CLASS zcl_oao_model IMPLEMENTATION.
     mv_namespace = iv_namespace.
   ENDMETHOD.
 
+  METHOD /iwbep/if_mgw_odata_model~set_no_conversion.
+* todo, conversion exits are not switched off
+    RETURN.
+  ENDMETHOD.
+
   METHOD /iwbep/if_mgw_odata_model~get_schema_namespace.
     ev_namespace = mv_namespace.
   ENDMETHOD.
